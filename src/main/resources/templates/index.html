@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Include the head fragment -->
+<head th:replace="~{fragments/head :: head('Home')}">
+</head>
+<body>
+<!-- Include the navbar fragment -->
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Rest of your register page content -->
+<div id="ht-tm-jumbotron">
+    <div class="jumbotron bg-transparent mb-0 radius-0">
+        <div class="container">
+            <div class="ht-tm-header">
+                <div class="row">
+                    <div class="col-xl-6">
+                        <h1 class="display-2">PwnMe<span class="vim-caret">me</span></h1>
+                        <div class="lead mb-3 text-mono text-success">Meme responsibly. Pwn accordingly.</div>
+
+                        <p class="mt-5 text-grey text-spacey">
+                            The only app where your memes are so vulnerable, even your grandma could hack them! Drop
+                            your meme bomb now!
+                        </p>
+
+                        <div class="text-mono">
+                            <a href="/create"
+                               class="btn btn-primary btn-shadow px-3 my-2 ml-0 text-left js-ht-download-link"
+                               data-type="theme" data-id="95">Create Meme</a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="container mt-4">
+    <div th:if="${searchQuery}" class="alert alert-success">
+        <i class="fas fa-search mr-2"></i>
+        Search results for: <span th:text="${searchQuery}"></span>
+    </div>
+
+    <h2 class="display-4 text-white mb-4">Generated Memes</h2>
+
+    <div class="row">
+        <div th:each="meme : ${memes}" class="col-md-3 mb-4">
+            <div class="card text-white h-100 bg-dark d-flex flex-column">
+                <div class="bg-gradient p-2" style="height: 300px; background-color: rgba(33, 37, 41, 0.8);">
+                    <img th:src="@{'/memes/' + ${meme.id}}"
+                         class="card-img-top"
+                         alt="Meme">
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h4 class="card-title" th:text="${meme.title}">Meme Title</h4>
+                    <p class="card-text flex-grow-1">
+                        <span th:if="${meme.overlayText}" th:text="${meme.overlayText}"></span>
+                    </p>
+                    <div class="d-flex justify-content-start mt-auto">
+                        <a th:href="@{/memes/download(file=${meme.originalFilename})}"
+                           class="btn btn-outline-primary btn-sm" title="Download Meme">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include the footer fragment -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+</body>
+</html>

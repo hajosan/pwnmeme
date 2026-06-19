@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Include the head fragment -->
+<head th:replace="~{fragments/head :: head('Login')}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Rest of your register page content -->
+<div class="container mt-4">
+    <div th:if="${param.error}" class="ht-tm-element alert alert-dismissible fade show alert-danger">
+        Invalid username or password.
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-white bg-dark">
+                <div class="card-header bg-primary">
+                    <h4 class="mb-0">Login</h4>
+                </div>
+                <div class="card-body">
+                    <form action="/login" method="post">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-success glow-on-hover">Login</button>
+                        <a href="/register" class="btn btn-outline-light ml-2">Register</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include the footer fragment -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+</body>
+</html>

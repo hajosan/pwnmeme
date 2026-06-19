@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard')}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2 class="text mb-4">My Memes</h2>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-striped ht-tm-element">
+            <thead class="thead-dark">
+            <tr>
+                <th>Preview</th>
+                <th>Title</th>
+                <th>Overlay Text</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="meme : ${memes}">
+                <td style="width: 150px;">
+                    <img th:src="@{'/memes/' + ${meme.id}}"
+                         class="img-fluid rounded"
+                         style="max-height: 100px; object-fit: contain;"
+                         alt="Meme">
+                </td>
+                <td th:text="${meme.title}">Meme Title</td>
+                <td th:text="${meme.overlayText}">Overlay Text</td>
+                <td>
+                    <div class="btn-group">
+                        <a th:href="@{/memes/download(file=${meme.originalFilename})}"
+                           class="btn btn-sm btn-outline-primary mr-2" title="Download Meme">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <form th:action="@{/memes/{id}/delete(id=${meme.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Meme">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

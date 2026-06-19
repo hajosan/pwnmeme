@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Include the head fragment -->
+<head th:replace="~{fragments/head :: head('Dashboard')}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Rest of your register page content -->
+<div class="container mt-4">
+    <h2 class="text mb-4">Users</h2>
+    <!-- Users Section -->
+    <div class="ht-tm-codeblock">
+        <table class="table table-hover table-striped ht-tm-element">
+            <thead class="thead-dark">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th class="text-right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.role}"></td>
+                <td class="text-right">
+                    <form th:action="@{'/user/' + ${user.id} + '/make-admin'}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-warning" th:if="${user.role != 'ADMIN'}"
+                                title="Make Admin">
+                            <i class="fas fa-user-cog"></i>
+                        </button>
+                    </form>
+                    <form th:action="@{'/user/' + ${user.id} + '/delete'}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="text mb-4">Memes</h2>
+    <!-- Memes Section -->
+    <div class="ht-tm-codeblock">
+        <table class="table table-hover table-striped ht-tm-element">
+            <thead class="thead-dark">
+            <tr>
+                <th>Preview</th>
+                <th>Title</th>
+                <th>Overlay Text</th>
+                <th>Creator</th>
+                <th class="text-right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="meme : ${memes}">
+                <td style="width: 150px;">
+                    <img th:src="@{'/memes/' + ${meme.id}}"
+                         class="img-fluid rounded"
+                         style="max-height: 100px; object-fit: contain;"
+                         alt="Meme">
+                </td>
+                <td th:text="${meme.title}">Meme Title</td>
+                <td th:text="${meme.overlayText}">Overlay Text</td>
+                <td th:text="${meme.creator != null ? meme.creator.username : 'Unknown'}">Creator</td>
+                <td class="text-right">
+                    <div class="btn-group">
+                        <a th:href="@{/memes/download(file=${meme.originalFilename})}"
+                           class="btn btn-sm btn-outline-primary mr-2" title="Download Meme">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <form th:action="@{/memes/{id}/delete(id=${meme.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Meme">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Include the footer fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+</body>
+</html>

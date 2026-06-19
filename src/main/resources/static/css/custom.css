@@ -1,0 +1,72 @@
+/* Custom styles for the Meme Generator */
+
+/* Tab navigation styles */
+.nav-tabs {
+    border-bottom: 2px solid #714cdf;
+}
+
+.nav-tabs .nav-link {
+    color: #d4d3e8;
+    border: 2px solid rgba(113, 76, 223, 0.3);
+    border-bottom: none;
+    margin-bottom: -2px;
+    transition: all 0.2s ease-in-out;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #ffffff;
+    border-color: rgba(113, 76, 223, 0.7);
+    border-bottom: none;
+}
+
+.nav-tabs .nav-link.active {
+    color: #ffffff;
+    background-color: #28293e;
+    border-color: #714cdf;
+    border-bottom: none;
+    box-shadow: 0 0 10px rgba(113, 76, 223, 0.5);
+}
+
+.nav-tabs .nav-link.disabled {
+    color: #adabc6;
+    border-color: rgba(113, 76, 223, 0.15);
+    cursor: not-allowed;
+}
+
+/* Form control styles */
+/* .form-control {
+    height: calc(2.5em + 0.75rem + 2px);
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    border-color: #714cdf;
+    box-shadow: 0 0 0 0.2rem rgba(113, 76, 223, 0.25);
+} */
+
+/* Footer styles */
+.footer-custom {
+    margin-top: 3rem;
+    border-top: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+}
+
+.footer-custom hr {
+    margin: 1rem 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-custom p {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    padding: 0.5rem 0;
+}
+
+/* Add padding to main content to prevent overlap with fixed footer */
+body {
+    padding-bottom: 4rem;
+}
