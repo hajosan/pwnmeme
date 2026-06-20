@@ -1,0 +1,21 @@
+# Dependabot-Konfiguration (SCA / Dependencies aktuell halten, Folie 158/168).
+# Oeffnet automatisch Pull Requests fuer veraltete/verwundbare Abhaengigkeiten.
+version: 2
+updates:
+  # Java-/Maven-Abhaengigkeiten (pom.xml)
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+
+  # GitHub-Actions-Versionen (.github/workflows)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
