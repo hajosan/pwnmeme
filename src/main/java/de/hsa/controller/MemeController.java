@@ -20,7 +20,6 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.util.HtmlUtils;
 
 
 /*
@@ -114,8 +113,10 @@ public class MemeController {
      */
     @GetMapping("/search")
     public String search(@RequestParam String query, Model model) {
-        query = HtmlUtils.htmlEscape(query);
-        model.addAttribute("searchQuery", query); // Add query to model for reflection
+        // FIX (XSS, Folie 126/129 "Output Encoding"): Kein manuelles htmlEscape mehr hier.
+        // Die Reflektion erfolgt in der View ueber Thymeleaf (th:text), das kontextgerecht und
+        // automatisch escaped. Doppeltes Escapen wuerde Suchbegriffe verfaelschen ("<" -> "&lt;").
+        model.addAttribute("searchQuery", query); // Add query to model for reflection (View escaped)
         List<Meme> memes = memeService.searchMemes(query);
         model.addAttribute("memes", memes);
         return "index";

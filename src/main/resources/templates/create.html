@@ -94,13 +94,8 @@
 <!-- Include the footer fragment -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
-<script>
-    // Update custom file input label
-    document.querySelector('.custom-file-input').addEventListener('change', function (e) {
-        var fileName = e.target.files[0].name;
-        var label = e.target.nextElementSibling;
-        label.innerHTML = fileName;
-    });
-</script>
+<!-- FIX (XSS, Folie 126/130): Ausgelagertes Skript statt Inline-Skript (ermoeglicht CSP ohne
+     'unsafe-inline' fuer script-src). -->
+<script src="/js/create.js"></script>
 </body>
 </html>

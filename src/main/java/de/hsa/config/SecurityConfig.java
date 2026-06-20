@@ -34,12 +34,14 @@ public class SecurityConfig implements WebMvcConfigurer {
             .httpBasic(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable)
             // FIX (CSP, Folie 130): Content-Security-Policy als Security-Header. frame-ancestors 'none'
-            // verhindert Einbetten in fremde Frames; script/style 'unsafe-inline' + https bleiben fuer
-            // die vorhandenen Inline-Styles und CDN-Ressourcen (Bootstrap/jQuery) zugelassen.
+            // verhindert Einbetten in fremde Frames. script-src OHNE 'unsafe-inline' (das Inline-Skript
+            // wurde nach /js/create.js ausgelagert) -> injizierte Inline-Skripte werden vom Browser
+            // blockiert. style-src behaelt 'unsafe-inline' fuer die vorhandenen Inline-Styles; https:
+            // laesst die CDN-Ressourcen (Bootstrap/jQuery) zu.
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(
                         "default-src 'self'; " +
-                        "script-src 'self' 'unsafe-inline' https:; " +
+                        "script-src 'self' https:; " +
                         "style-src 'self' 'unsafe-inline' https:; " +
                         "img-src 'self' data: https:; " +
                         "font-src 'self' https: data:; " +
