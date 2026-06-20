@@ -51,6 +51,9 @@ public class MemeService {
         // ImageMagick wird mit einer Argument-Liste ueber ProcessBuilder gestartet; der Overlay-Text
         // ist genau EIN Argument und wird nicht von einer Shell interpretiert -> Befehls-Injektion
         // ausgeschlossen (die Folie lehrt Escaping; "keine Shell" ist die robustere Variante).
+        // Zusaetzlich (Folie 113, "Strenge Eingabevalidierung / Sanitization"): ImageMagick deutet
+        // ein fuehrendes '@' im Text-Argument als "Text aus Datei lesen" (z. B. @/etc/passwd). Der
+        // Overlay-Text wird daher bereinigt, damit er immer literal gezeichnet wird.
         List<String> cmd = new ArrayList<>();
         if (isWindows()) {
             cmd.add("magick");
@@ -67,7 +70,7 @@ public class MemeService {
         cmd.add("-fill"); cmd.add("white");
         cmd.add("-stroke"); cmd.add("black");
         cmd.add("-strokewidth"); cmd.add("3");
-        cmd.add("-annotate"); cmd.add("+0+20"); cmd.add(overlayText);
+        cmd.add("-annotate"); cmd.add("+0+20"); cmd.add(sanitizeOverlayText(overlayText));
         cmd.add(imagePath);
 
         Process process = new ProcessBuilder(cmd).start();
@@ -180,6 +183,23 @@ public class MemeService {
      */
     public List<Meme> getMemesByCreator(User creator) {
         return memeRepository.findByCreator(creator);
+    }
+
+    /*
+     * FIX (Command Injection, Folie 113): Bereinigt den Overlay-Text vor der Uebergabe an ImageMagick.
+     * - Entfernt fuehrende '@', damit ImageMagick den Text nicht als Dateipfad interpretiert
+     *   (@datei = "Text aus Datei lesen", sonst lesbar z. B. @/etc/passwd).
+     * - Ersetzt ASCII-Steuerzeichen durch Leerzeichen.
+     */
+    private String sanitizeOverlayText(String overlayText) {
+        if (overlayText == null) {
+            return "";
+        }
+        String cleaned = overlayText.replaceAll("\\p{Cntrl}", " ");
+        while (cleaned.startsWith("@")) {
+            cleaned = cleaned.substring(1);
+        }
+        return cleaned;
     }
 
     /*
