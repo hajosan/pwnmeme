@@ -5,13 +5,16 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +39,10 @@ import java.util.UUID;
 public class TempImageService {
     private static final String TEMP_DIR = System.getProperty("user.dir") + File.separator + "temp" + File.separator;
     private final Map<String, String> tempFiles = new HashMap<>();
+
+    // FIX (SSRF / Robustheit): Obergrenze fuer URL-Downloads (analog zum Multipart-Limit), um
+    // unbegrenzte Downloads / Speicher-DoS zu vermeiden.
+    private static final long MAX_DOWNLOAD_BYTES = 10L * 1024 * 1024; // 10 MB
 
     public TempImageService() {
         // Clean temp directory on startup
@@ -78,13 +85,53 @@ public class TempImageService {
         String imageId = UUID.randomUUID().toString();
         String filepath = TEMP_DIR + imageId;
 
-        // Download the file
-        Files.copy(url.openStream(), Paths.get(filepath), StandardCopyOption.REPLACE_EXISTING);
+        // FIX (SSRF, Folie 144 + OWASP SSRF Cheat Sheet): Download OHNE automatische Redirects.
+        // Sonst koennte eine erlaubte externe URL per 30x-Redirect auf ein internes Ziel
+        // (z. B. 127.0.0.1 oder 169.254.169.254) zeigen und die validateUrl-Pruefung umgehen.
+        // Zusaetzlich Timeouts und eine Groessenbegrenzung (Restrisiko DNS-Rebinding ->
+        // Netzsegmentierung, Folie 144).
+        downloadToFile(url, Paths.get(filepath));
 
         // Store the mapping
         tempFiles.put(imageId, filepath);
 
         return imageId;
+    }
+
+    /*
+     * FIX (SSRF, Folie 144): Laedt die Ressource ohne automatische Redirects herunter und begrenzt
+     * Zeit und Groesse. Ein 30x-Status wird abgelehnt (sonst Redirect-basierter SSRF-Bypass).
+     */
+    private void downloadToFile(URL url, Path target) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setInstanceFollowRedirects(false);
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+        conn.setRequestMethod("GET");
+        try {
+            int status = conn.getResponseCode();
+            if (status >= 300 && status < 400) {
+                throw new IOException("Redirects are not allowed");
+            }
+            if (status != 200) {
+                throw new IOException("Unexpected HTTP status: " + status);
+            }
+            try (InputStream in = conn.getInputStream();
+                 OutputStream out = Files.newOutputStream(target)) {
+                byte[] buffer = new byte[8192];
+                long total = 0;
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    total += read;
+                    if (total > MAX_DOWNLOAD_BYTES) {
+                        throw new IOException("Download exceeds size limit");
+                    }
+                    out.write(buffer, 0, read);
+                }
+            }
+        } finally {
+            conn.disconnect();
+        }
     }
 
     /*
